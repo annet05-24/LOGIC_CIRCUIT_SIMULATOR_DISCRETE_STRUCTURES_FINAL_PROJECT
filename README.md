@@ -1,92 +1,115 @@
 # Logic Circuit Simulator
 
-A Python tool that turns a propositional logic expression into a working digital
-logic circuit. Type an expression, see the circuit built from **AND, OR and NOT**
-gates, flip the inputs, and watch the signals travel through the wires.
+CS 221: Discrete Structures and Theory, Ashesi University.
+
+A Python program that turns a propositional logic expression into a digital logic
+circuit. Type an expression, see the circuit built from **AND, OR and NOT** gates,
+switch the inputs on and off, and watch the signals travel through the wires.
 
 ```
-(A AND B) OR NOT C   ──►   parse   ──►   build gates & wires   ──►   draw & simulate
+(A AND B) OR NOT C  -->  parse and simplify  -->  build gates and wires  -->  draw and simulate
 ```
 
 ## Features
 
-- Parse logical expressions into an Abstract Syntax Tree (AST)
-- Validate syntax and report clear error messages
-- Simplify expressions using Boolean algebra laws
-- Generate complete truth tables
-- Convert the expression into an AND/OR/NOT gate circuit with an automatic layout
-- Propagate 0/1 signals through the circuit
-- Interactive window: toggle inputs, see active wires highlighted, compare against the truth table
+- Parses an expression into an abstract syntax tree (AST)
+- Reports clear error messages for invalid input
+- Simplifies the expression using Boolean algebra laws
+- Rewrites implication and biconditional into AND, OR and NOT
+- Generates the complete truth table
+- Draws the circuit with an automatic layout and separate wire tracks
+- Lets you toggle inputs: green wires carry 1, grey wires carry 0
+- Highlights the matching truth table row and checks it against the circuit output
+- Symbol buttons with a "smart mode" that greys out symbols that cannot come next
 
 ## Getting started
 
-Requirements: **Python 3.9+** (Tkinter is included with Python; on Linux you may need
-`sudo apt install python3-tk`).
+You need **Python 3.9 or later** with Tkinter. Nothing else has to be installed.
+On Linux you may need `sudo apt install python3-tk`.
 
 ```bash
-git clone <repository-url>
-cd logic-circuit-simulator
+git clone https://github.com/annet05-24/LOGIC_CIRCUIT_SIMULATOR_DISCRETE_STRUCTURES_FINAL_PROJECT.git
+cd LOGIC_CIRCUIT_SIMULATOR_DISCRETE_STRUCTURES_FINAL_PROJECT
 python main.py
 ```
 
-Run the tests:
+Type an expression, press **Enter** or click **Build circuit**, then tick the input
+boxes to change their values.
+
+## Writing expressions
+
+Variables are single uppercase letters, `A` to `Z`. Brackets `( )` group parts of
+an expression.
+
+| Operator | Ways to type it | Binds |
+|---|---|---|
+| Not | `NOT`  `~`  `!`  `¬` | tightest |
+| And | `AND`  `&`  `&&`  `∧` | |
+| Or | `OR`  `\|`  `\|\|`  `∨` | |
+| Implies | `IMPLIES`  `->`  `=>`  `→` | |
+| Biconditional | `IFF`  `<->`  `<=>`  `↔` | loosest |
+
+Examples:
+
+```
+(A AND B) OR NOT C
+A -> B
+A <-> B
+(A OR B) AND (NOT A OR C)
+```
+
+The circuit is built from the **simplified** expression, so it can be smaller than
+what you typed. For example, `A OR (A AND B)` becomes just `A`. Expressions that are
+always true or always false, such as `A OR NOT A`, are still drawn with gates.
+
+## Running the tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-> The project currently runs on **mock data** (`USE_MOCK = True` in
-> `logic_sim/backend.py`) until the parser and circuit modules are finished.
+There are 43 tests covering parsing, the circuit and its layout, smart mode, and
+integration tests that compare the circuit output with the truth table.
 
 ## How it works
 
-Three modules form a pipeline. Each one is owned by one team member.
+| Part | Files | Owner |
+|---|---|---|
+| Parsing and logic engine | `logic_engine.py`, `logic_sim/parsing/` | Mercy Buyanzi |
+| Circuit generation, layout and simulation | `logic_sim/circuit/` | Marinus Yao Norvor |
+| User interface | `logic_sim/ui/` | Annet Nassuuna |
 
-| Module | Folder | Owner | Job |
-|---|---|---|---|
-| Parsing & Logic Engine | `logic_sim/parsing/` | Member 1 | text → AST, validation, simplification, truth table |
-| Circuit Generation | `logic_sim/circuit/` | Member 2 | AST → gates/wires, layout, signal propagation |
-| User Interface | `logic_sim/ui/` | Member 3 | input, drawing, highlighting, testing dashboard |
-
-The UI talks to the engine only through `logic_sim/backend.py`.
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design and
-[docs/CONTRACTS.md](docs/CONTRACTS.md) for the exact data formats passed between modules.
+The interface reaches the other two parts only through `logic_sim/backend.py`.
 
 ## Project structure
 
 ```
-logic-circuit-simulator/
-├── main.py                  # start the app
+.
+├── main.py              # starts the app
+├── logic_engine.py      # tokenizer, parser and simplification rules
 ├── logic_sim/
-│   ├── backend.py           # facade: the only thing the UI imports
-│   ├── mock_backend.py      # fake data used until the real modules exist
-│   ├── parsing/             # Member 1
-│   ├── circuit/             # Member 2
-│   └── ui/                  # Member 3
-├── tests/                   # integration tests (truth table vs circuit)
-└── docs/                    # architecture, data contracts, task breakdown
+│   ├── backend.py       # the one file the interface uses to reach the engine
+│   ├── mock_backend.py  # sample data used during development (switched off)
+│   ├── parsing/         # AST format and truth table
+│   ├── circuit/         # builder.py, layout.py, simulation.py
+│   └── ui/              # app.py, builder.py (smart mode), shapes.py
+├── tests/               # automated tests
+└── docs/                # architecture and data formats
 ```
 
-## Team
+## Known limitations
 
-| Member | Name | Responsibility |
-|---|---|---|
-| 1 | _Mercy_ | Parsing & Logic Engine |
-| 2 | _Marinus_ | Circuit Generation & Graph Mapping |
-| 3 | _Annet_ | User Interface & Interactive Testing |
+- The drawing area has a fixed size, so large circuits look crowded.
+- There is no limit on the number of variables, and the truth table doubles with
+  each new one.
+- Constants are not properly supported: `A OR 1` is rejected, but `A AND 1` is
+  accepted because it simplifies to `A`.
+- The symbol buttons do not handle `<->` correctly: using Backspace or a button
+  after typing it splits the symbol. Typing the expression works.
+- There is no general distributive law, and repeated groups of gates are not shared.
 
-## Documentation
+## More documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Data contracts](docs/CONTRACTS.md)
-- [Team tasks and milestones](docs/TEAM_TASKS.md)
+- [Data formats](docs/CONTRACTS.md)
 - [Contributing guide](CONTRIBUTING.md)
-
-## Status
-
-- [ ] Parser and AST
-- [ ] Truth table generator
-- [ ] Gate mapping and layout
-- [ ] Signal propagation
-- [x] UI skeleton running on mock data
-- [ ] Integration and end-to-end tests
